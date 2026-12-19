@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>鸣潮 · 全角色攻略</title>
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<div id="bgWallpaper"></div>
+		<audio id="globalAudio" preload="metadata"></audio>
+
+		<!-- 登录遮罩 -->
+		<div class="auth-overlay" id="authOverlay">
+			<div class="auth-card">
+				<h2 id="authTitle">鸣潮 · 角色攻略</h2>
+				<div class="auth-tabs" id="authTabs">
+					<button type="button" class="auth-tab active" data-tab="login">登录</button>
+					<button type="button" class="auth-tab" data-tab="register">注册</button>
+				</div>
+				<form id="loginForm" class="auth-form">
+					<div class="form-row"><label>用户名</label><input type="text" id="loginUsername" required
+							placeholder="请输入用户名"></div>
+					<div class="form-row"><label>密码</label><input type="password" id="loginPassword" required
+							placeholder="请输入密码"></div>
+					<div class="form-actions"><button type="submit" class="primary">登录</button></div>
+					<div class="form-hint"><a href="#" id="forgotLink">忘记密码？</a>
+					</div>
+				</form>
+				<form id="registerForm" class="auth-form" style="display:none">
+					<div class="form-row"><label>用户名 *</label><input type="text" id="regUsername" required
+							placeholder="3-20位字母/数字/下划线"></div>
+					<div class="form-row"><label>密码 *</label><input type="password" id="regPassword" required
+							placeholder="至少6位，含字母、数字、符号"></div>
+					<div class="form-row"><label>确认密码 *</label><input type="password" id="regPassword2" required
+							placeholder="再次输入密码"></div>
+					<div class="form-row"><label>密保问题（可选）</label><input type="text" id="regQuestion"
+							placeholder="例如：你最喜欢的角色是？"></div>
+					<div class="form-row"><label>密保答案（可选）</label><input type="text" id="regAnswer" placeholder="用于验证身份">
+					</div>
+					<div class="form-actions"><button type="submit" class="primary">注册并登录</button></div>
+					<div class="form-hint">密码需≥6位，只能包含字母、数字、符号，且三者都必须出现<br>注册后自动登录</div>
+				</form>
+				<form id="forgotForm" class="auth-form" style="display:none">
+					<div id="forgotStep1">
+						<div class="form-row"><label>用户名</label><input type="text" id="forgotUsername"
+								placeholder="输入注册时的用户名"></div>
+						<div class="form-actions"><button type="button" id="forgotNextBtn" class="primary">下一步</button>
+						</div>
+					</div>
+					<div id="forgotStep2" style="display:none">
+						<div class="form-row"><label>密保问题</label>
+							<div class="question-box" id="forgotQuestionText"></div>
+						</div>
+						<div class="form-row"><label>密保答案</label><input type="text" id="forgotAnswer"
+								placeholder="输入密保答案"></div>
+						<div class="form-actions"><button type="button" id="forgotBackBtn1">上一步</button><button
+								type="button" id="forgotVerifyBtn" class="primary">验证</button></div>
+					</div>
+					<div id="forgotStep3" style="display:none">
+						<div class="form-row"><label>新密码</label><input type="password" id="forgotNewPwd"
+								placeholder="至少6位"></div>
+						<div class="form-row"><label>确认新密码</label><input type="password" id="forgotNewPwd2"
+								placeholder="再次输入新密码"></div>
+						<div class="form-actions"><button type="button" id="forgotSubmitBtn"
+								class="primary">重置密码</button></div>
+					</div>
+					<div class="form-hint"><a href="#" id="forgotBackToLogin">← 返回登录</a></div>
+				</form>
+			</div>
+		</div>
+
+		<div class="wrap">
+			<header class="site-header">
+				<h1 class="site-title">鸣潮 · <span>全角色攻略</span></h1>
+				<div class="version-pill"><i></i> Nai nai</div>
+				<p class="subtitle"> 欢饮进入 攻略站！</p>
+			</header>
+			<div class="toolbar">
+				<div class="search-box"><input type="text" id="searchInput" placeholder="搜索角色名 / 定位 / 声骸 / 配队 / 武器..."
+						autocomplete="off"></div>
+				<div class="owner-bar">
+					<span class="owner-badge" id="userBadge">未登录</span>
+					<button type="button" class="mini-btn" id="userAdminBtn" style="display:none">用户管理</button>
+					<button type="button" class="mini-btn" id="changePwdBtn" style="display:none">修改密码</button>
+					<button type="button" class="mini-btn" id="logoutBtn" style="display:none">退出</button>
+				</div>
+				<button class="btn-add" id="btnAdd" style="display:none">＋ 添加角色</button>
+			</div>
+			<div class="toolbar-second">
+				<div class="view-tabs" id="viewTabs">
+					<button class="view-tab active" data-view="chars">角色图鉴</button>
+					<button class="view-tab" data-view="echoes">声骸攻略</button>
+					<button class="view-tab" data-view="teams">配队攻略</button>
+					<button class="view-tab" data-view="videos">视频攻略</button>
+					<button class="view-tab" data-view="chains">命座分析</button>
+					<button class="view-tab" data-view="materials">材料与技能</button>
+					<button class="view-tab" data-view="endgame">深塔·海墟·矩阵</button>
+					<button class="view-tab" data-view="events">活动攻略</button>
+					<button class="view-tab" data-view="wallpaperlib">壁纸库</button>
+					<button class="view-tab" data-view="imagelib">图片库</button>
+				</div>
+				<div class="filter-pills" id="filterPills">
+					<button class="filter-pill active" data-filter="all">全部</button>
+					<button class="filter-pill" data-filter="main">主C</button>
+					<button class="filter-pill" data-filter="sub">副C</button>
+					<button class="filter-pill" data-filter="support">辅助</button>
+					<select id="tierFilter" class="filter-select" aria-label="强度分级筛选">
+						<option value="all">全部分级</option>
+						<option value="T0">T0</option>
+						<option value="T0.5">T0.5</option>
+						<option value="T1">T1</option>
+						<option value="T2">T2</option>
+						<option value="T3">T3</option>
+						<option value="T4">T4</option>
+						<option value="T5">T5</option>
+					</select>
+				</div>
+			</div>
+			<div id="viewRoot"></div>
+			<footer class="site-footer">
+				<span> Now! </span>
+				<span> nai nai </span>
+			</footer>
+		</div>
+
+		<!-- 背景音乐播放器 -->
+		<div class="mini-player" id="miniPlayer">
+			<div class="mp-info"><span class="mp-title" id="mpTitle">背景音乐 · wu </span><span class="mp-time"
+					id="mpTime">00:00 / 00:00</span></div>
+			<input type="range" class="mp-progress" id="mpProgress" min="0" max="100" value="0">
+			<div class="mp-controls">
+				<button type="button" class="mp-btn primary" id="mpToggle">▶</button>
+				<button type="button" class="mp-btn" id="mpLoop" title="循环播放">🔁</button>
+				<input type="range" class="mp-volume" id="mpVolume" min="0" max="100" value="60">
+				<button type="button" class="mp-btn" id="mpSettings" title="背景音乐设置" style="display:none">⚙</button>
+			</div>
+		</div>
+
+		<!-- 大图预览弹窗 -->
+		<div class="modal-overlay" id="previewModalOverlay">
+			<div class="preview-modal">
+				<div class="preview-head">
+					<div class="preview-title" id="previewTitle">预览</div>
+					<div class="preview-actions">
+						<button type="button" class="primary" id="previewDownload">下载</button>
+						<button type="button" id="previewClose">关闭</button>
+					</div>
+				</div>
+				<div class="preview-body"><img id="previewImg" alt="预览"></div>
+				<div class="preview-meta" id="previewMeta"></div>
+			</div>
+		</div>
+
+		<!-- 角色表单 -->
+		<div class="modal-overlay" id="modalOverlay">
+			<div class="modal">
+				<h2 id="modalTitle">添加角色</h2>
+				<form id="charForm">
+					<input type="hidden" id="editId">
+					<div class="form-row"><label>角色名称 *</label><input type="text" id="fName" required
+							placeholder="例如：绯雪"></div>
+					<div class="form-row"><label>定位 *</label><select id="fRole">
+							<option value="main">主C</option>
+							<option value="sub">副C</option>
+							<option value="support">辅助</option>
+						</select></div>
+					<div class="form-row"><label>强度分级</label><select id="fTier">
+							<option value="T0">T0</option>
+							<option value="T0.5">T0.5</option>
+							<option value="T1">T1</option>
+							<option value="T2">T2</option>
+							<option value="T3">T3</option>
+							<option value="T4">T4</option>
+							<option value="T5">T5</option>
+						</select></div>
+					<div class="form-row"><label>图片 URL（可选）</label><input type="url" id="fImg"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地图片</label>
+						<div class="file-row"><input type="file" id="fImgFile" accept="image/*"><button type="button"
+								id="btnClearImgFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="imgFileHint">未选择文件</div><img id="imgPreview" class="img-preview"
+							alt="预览">
+					</div>
+					<div class="form-row"><label>视频 URL（可选）</label><input type="url" id="fVideo"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地视频</label>
+						<div class="file-row"><input type="file" id="fVideoFile" accept="video/*"><button type="button"
+								id="btnClearVideoFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="videoFileHint">未选择文件</div>
+					</div>
+					<div class="form-row"><label>声骸</label><input type="text" id="fEcho" placeholder="例如：雪落无声之愿五件套">
+					</div>
+					<div class="form-row"><label>配队</label><input type="text" id="fTeam" placeholder="例如：绯琳千"></div>
+					<div class="form-row"><label>武器</label><input type="text" id="fWeapon" placeholder="例如：专武灼霜必备">
+					</div>
+					<div class="form-row"><label>标签（逗号分隔）</label><input type="text" id="fTags"
+							placeholder="例如：冷凝主C, 太刀"></div>
+					<div class="form-row"><label>命座分析（格式：推荐链数｜核心链｜说明）</label><textarea id="fChainAnalysis"
+							rows="2"></textarea></div>
+					<div class="form-row"><label>升级材料（用 ｜ 分隔）</label><textarea id="fMaterials" rows="2"></textarea>
+					</div>
+					<div class="form-row"><label>技能升级推荐</label><textarea id="fSkillOrder" rows="2"></textarea></div>
+					<div class="form-actions"><button type="button" id="btnCancel">取消</button><button type="submit"
+							class="primary" id="btnSave">保存角色</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 视频上传 -->
+		<div class="modal-overlay" id="videoUploadModalOverlay">
+			<div class="modal">
+				<h2>上传视频</h2>
+				<form id="videoUploadForm">
+					<div class="form-row"><label>选择角色 *</label><select id="vuChar" required>
+							<option value="">请选择角色</option>
+						</select></div>
+					<div class="form-row"><label>视频 URL（可选）</label><input type="url" id="vuUrl"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地视频</label>
+						<div class="file-row"><input type="file" id="vuFile" accept="video/*"><button type="button"
+								id="vuClearFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="vuFileHint">未选择文件</div>
+					</div>
+					<div class="form-actions"><button type="button" id="vuCancel">取消</button><button type="submit"
+							class="primary">保存视频</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 背景音乐设置（仅管理员） -->
+		<div class="modal-overlay" id="bgMusicModalOverlay">
+			<div class="modal">
+				<h2>背景音乐设置（管理员）</h2>
+				<form id="bgMusicForm">
+					<div class="form-row"><label>音乐名称</label><input type="text" id="bgName" placeholder="例如：For Ya">
+					</div>
+					<div class="form-row"><label>音频 URL（mp3 / ogg 等直链）</label><input type="url" id="bgUrl"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地音频（存 IndexedDB，优先于 URL）</label>
+						<div class="file-row"><input type="file" id="bgFile" accept="audio/*"><button type="button"
+								id="bgClearFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="bgFileHint">未选择文件</div>
+					</div>
+					<div class="form-row"><label>音量</label><input type="range" id="bgVolumeSet" min="0" max="100"
+							value="60"></div>
+					<div class="form-row"><label><input type="checkbox" id="bgLoopSet" checked
+								style="width:auto;margin-right:6px;">循环播放</label></div>
+					<div class="form-hint" style="text-align:left;">保存后所有用户刷新或重新登录都会继续播放该背景音乐，普通用户无法修改此设置。</div>
+					<div class="form-actions"><button type="button" id="bgCancel">取消</button><button type="submit"
+							class="primary">保存设置</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 添加壁纸 -->
+		<div class="modal-overlay" id="wallpaperAddModalOverlay">
+			<div class="modal">
+				<h2>添加壁纸到壁纸库</h2>
+				<form id="wallpaperAddForm">
+					<div class="form-row"><label>壁纸名称 *</label><input type="text" id="wpName" required
+							placeholder="例如：星炬之夜"></div>
+					<div class="form-row"><label>预设纯色</label>
+						<div class="color-swatches" id="colorSwatches"></div>
+					</div>
+					<div class="form-row"><label>图片 URL（可选）</label><input type="url" id="wpUrl"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地图片</label>
+						<div class="file-row"><input type="file" id="wpFile" accept="image/*"><button type="button"
+								id="wpClearFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="wpFileHint">未选择文件</div>
+					</div>
+					<div class="form-row"><label>模糊程度 <span id="wpBlurVal">0</span>px</label><input type="range"
+							id="wpBlur" min="0" max="24" value="0"></div>
+					<div class="form-row"><label>暗化程度 <span id="wpDimVal">0</span>%</label><input type="range"
+							id="wpDim" min="0" max="70" value="0"></div>
+					<div class="form-hint" style="text-align:left;">添加到壁纸库后会自动应用为网站背景。</div>
+					<div class="form-actions"><button type="button" id="wpCancel">取消</button><button type="submit"
+							class="primary">添加到壁纸库并应用</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 添加图片 -->
+		<div class="modal-overlay" id="imageAddModalOverlay">
+			<div class="modal">
+				<h2>上传图片到图片库</h2>
+				<form id="imageAddForm">
+					<div class="form-row"><label>图片名称 *</label><input type="text" id="imName" required
+							placeholder="例如：绯雪立绘"></div>
+					<div class="form-row"><label>图片 URL（可选）</label><input type="url" id="imUrl"
+							placeholder="https://..."></div>
+					<div class="form-row"><label>上传本地图片</label>
+						<div class="file-row"><input type="file" id="imFile" accept="image/*"><button type="button"
+								id="imClearFile" class="mini-btn danger">清除</button></div>
+						<div class="file-hint" id="imFileHint">未选择文件</div>
+					</div>
+					<div class="form-actions"><button type="button" id="imCancel">取消</button><button type="submit"
+							class="primary">添加到图片库</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 用户管理（管理员） -->
+		<div class="modal-overlay" id="userAdminModalOverlay">
+			<div class="modal wide">
+				<h2>用户管理（管理员）</h2>
+				<div class="form-hint" style="text-align:left;margin-top:-8px;margin-bottom:12px;">
+					查看所有用户的账号、明文密码与密保信息；可切换角色、删除用户（不能删除自己）。</div>
+				<div class="user-admin-list" id="userAdminList"></div>
+				<div class="form-actions"><button type="button" id="uaClose">关闭</button></div>
+			</div>
+		</div>
+
+		<!-- 修改密码 -->
+		<div class="modal-overlay" id="pwdModalOverlay">
+			<div class="modal">
+				<h2>修改密码</h2>
+				<form id="pwdForm">
+					<div class="form-row"><label>当前密码</label><input type="password" id="pwdCurrent" required></div>
+					<div class="form-row"><label>新密码</label><input type="password" id="pwdNew" required
+							placeholder="至少6位，含字母、数字、符号"></div>
+					<div class="form-row"><label>确认新密码</label><input type="password" id="pwdNew2" required></div>
+					<div class="form-actions"><button type="button" id="pwdCancel">取消</button><button type="submit"
+							class="primary">确认修改</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 视频播放 -->
+		<div class="video-modal-overlay" id="videoModal">
+			<div class="video-modal">
+				<video id="videoPlayer" controls playsinline></video>
+				<div class="video-modal-actions"><button type="button" id="videoClose">关闭</button></div>
+			</div>
+		</div>
+
+		<!-- 深塔编辑 -->
+		<div class="modal-overlay" id="endgameModalOverlay">
+			<div class="modal">
+				<h2 id="endgameModalTitle">编辑本期内容</h2>
+				<form id="endgameForm">
+					<input type="hidden" id="egKey">
+					<div class="form-row"><label>模式名称</label><input type="text" id="egName" required></div>
+					<div class="form-row"><label>本期期数 / 时间</label><input type="text" id="egSeason"></div>
+					<div class="form-row"><label>楼层（每行：楼层 | Boss | 难度 | 备注）</label><textarea id="egFloors"
+							rows="8"></textarea></div>
+					<div class="form-actions"><button type="button" id="egCancel">取消</button><button type="submit"
+							class="primary">保存</button></div>
+				</form>
+			</div>
+		</div>
+
+		<!-- 活动编辑 -->
+		<div class="modal-overlay" id="eventModalOverlay">
+			<div class="modal">
+				<h2 id="eventModalTitle">编辑活动</h2>
+				<form id="eventForm">
+					<input type="hidden" id="evId">
+					<div class="form-row"><label>活动名称 *</label><input type="text" id="evName" required></div>
+					<div class="form-row"><label>活动时间</label><input type="text" id="evPeriod"></div>
+					<div class="form-row"><label>难度</label><select id="evDifficulty">
+							<option value="低">低</option>
+							<option value="中">中</option>
+							<option value="高">高</option>
+						</select></div>
+					<div class="form-row"><label>奖励</label><textarea id="evRewards" rows="2"></textarea></div>
+					<div class="form-row"><label>攻略步骤</label><textarea id="evSteps" rows="4"></textarea></div>
+					<div class="form-row"><label>注意事项</label><textarea id="evNotes" rows="2"></textarea></div>
+					<div class="form-actions"><button type="button" id="evCancel">取消</button><button type="submit"
+							class="primary">保存</button></div>
+				</form>
+			</div>
+		</div>
+
+		<script src="script.js"></script>
+	</body>
+</html>
+</html>
