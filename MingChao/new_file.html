@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸣潮 · 全角色攻略 | 液态玻璃图鉴</title>
+        <link rel="stylesheet" href="style.css">
+		<link rel="stylesheet" href="script.js">
+</head>
+<body>
+
+<!-- 登录 / 注册 遮罩 -->
+<div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+        <h2>鸣潮 · 角色攻略</h2>
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-tab="login">登录</button>
+            <button type="button" class="auth-tab" data-tab="register">注册</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+            <div class="form-row">
+                <label>用户名</label>
+                <input type="text" id="loginUsername" required autocomplete="username" placeholder="请输入用户名">
+            </div>
+            <div class="form-row">
+                <label>密码</label>
+                <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="请输入密码">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">登录</button>
+            </div>
+            <div class="form-hint">默认管理员：admin / wuwa2026<br>登录成功后会记住账号密码，下次自动填充</div>
+        </form>
+
+        <form id="registerForm" class="auth-form" style="display:none">
+            <div class="form-row">
+                <label>用户名 *</label>
+                <input type="text" id="regUsername" required autocomplete="username" placeholder="3-20位字母/数字/下划线">
+            </div>
+            <div class="form-row">
+                <label>密码 *</label>
+                <input type="password" id="regPassword" required autocomplete="new-password" placeholder="至少4位">
+            </div>
+            <div class="form-row">
+                <label>确认密码 *</label>
+                <input type="password" id="regPassword2" required autocomplete="new-password" placeholder="再次输入密码">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">注册并登录</button>
+            </div>
+            <div class="form-hint">注册后自动登录；普通用户只能浏览，管理员可编辑内容</div>
+        </form>
+    </div>
+</div>
+
+<div class="wrap">
+
+    <header class="site-header">
+        <h1 class="site-title">鸣潮 · <span>全角色攻略</span></h1>
+        <div class="version-pill"><i></i> V3.8 · 2026.12</div>
+        <p class="subtitle">简洁透明白色液态玻璃图鉴。角色 / 声骸 / 配队 / 视频四个独立视图。登录后使用，管理员可编辑，普通用户可浏览。</p>
+    </header>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索角色名 / 定位 / 声骸 / 配队 / 武器..." autocomplete="off">
+        </div>
+        <div class="owner-bar">
+            <span class="owner-badge" id="userBadge">未登录</span>
+            <button type="button" class="mini-btn" id="logoutBtn">退出</button>
+        </div>
+        <button class="btn-add" id="btnAdd" style="display:none">＋ 添加角色</button>
+    </div>
+
+    <div class="toolbar-second">
+        <div class="view-tabs" id="viewTabs">
+            <button class="view-tab active" data-view="chars">角色图鉴</button>
+            <button class="view-tab" data-view="echoes">声骸攻略</button>
+            <button class="view-tab" data-view="teams">配队攻略</button>
+            <button class="view-tab" data-view="videos">视频攻略</button>
+        </div>
+        <div class="filter-pills" id="filterPills">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="main">主C</button>
+            <button class="filter-pill" data-filter="sub">副C</button>
+            <button class="filter-pill" data-filter="support">辅助</button>
+            <select id="tierFilter" class="filter-select" aria-label="强度分级筛选">
+                <option value="all">全部分级</option>
+                <option value="T0">T0</option>
+                <option value="T0.5">T0.5</option>
+                <option value="T1">T1</option>
+                <option value="T2">T2</option>
+                <option value="T3">T3</option>
+                <option value="T4">T4</option>
+                <option value="T5">T5</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="viewRoot"></div>
+
+    <footer class="site-footer">
+        <span>数据参考：PocketGamer / Game8 / 17173 / 9game · 强度与配队随版本变动</span>
+        <span>⚠️ 抽卡前请结合自身 Box 判断</span>
+    </footer>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h2 id="modalTitle">添加角色</h2>
+        <form id="charForm">
+            <input type="hidden" id="editId">
+            <div class="form-row">
+                <label>角色名称 *</label>
+                <input type="text" id="fName" required placeholder="例如：绯雪">
+            </div>
+            <div class="form-row">
+                <label>定位 *</label>
+                <select id="fRole">
+                    <option value="main">主C</option>
+                    <option value="sub">副C</option>
+                    <option value="support">辅助</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>强度分级</label>
+                <select id="fTier">
+                    <option value="T0">T0</option>
+                    <option value="T0.5">T0.5</option>
+                    <option value="T1">T1</option>
+                    <option value="T2">T2</option>
+                    <option value="T3">T3</option>
+                    <option value="T4">T4</option>
+                    <option value="T5">T5</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>图片 URL（可选）</label>
+                <input type="url" id="fImg" placeholder="https://... 角色立绘地址">
+            </div>
+            <div class="form-row">
+                <label>上传本地图片（存 IndexedDB，优先于 URL）</label>
+                <div class="file-row">
+                    <input type="file" id="fImgFile" accept="image/*">
+                    <button type="button" id="btnClearImgFile" class="mini-btn danger">清除</button>
+                </div>
+                <div class="file-hint" id="imgFileHint">未选择文件</div>
+                <img id="imgPreview" class="img-preview" alt="预览">
+            </div>
+
+            <div class="form-row">
+                <label>视频 URL（可选）</label>
+                <input type="url" id="fVideo" placeholder="https://... 角色演示视频地址">
+            </div>
+            <div class="form-row">
+                <label>上传本地视频（存 IndexedDB，优先于 URL）</label>
+                <div class="file-row">
+                    <input type="file" id="fVideoFile" accept="video/*">
+                    <button type="button" id="btnClearVideoFile" class="mini-btn danger">清除</button>
+                </div>
+                <div class="file-hint" id="videoFileHint">未选择文件</div>
+            </div>
+
+            <div class="form-row">
+                <label>声骸</label>
+                <input type="text" id="fEcho" placeholder="例如：雪落无声之愿五件套">
+            </div>
+            <div class="form-row">
+                <label>配队</label>
+                <input type="text" id="fTeam" placeholder="例如：绯琳千（绯雪+琳奈+千咲）">
+            </div>
+            <div class="form-row">
+                <label>武器</label>
+                <input type="text" id="fWeapon" placeholder="例如：专武灼霜必备">
+            </div>
+            <div class="form-row">
+                <label>标签（逗号分隔）</label>
+                <input type="text" id="fTags" placeholder="例如：冷凝主C, 太刀, 高爆发">
+            </div>
+            <div class="form-actions">
+                <button type="button" id="btnCancel">取消</button>
+                <button type="submit" class="primary" id="btnSave">保存角色</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="video-modal-overlay" id="videoModal">
+    <div class="video-modal">
+        <video id="videoPlayer" controls playsinline></video>
+        <div class="video-modal-actions">
+            <button type="button" id="videoClose">关闭</button>
+        </div>
+    </div>
+</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
